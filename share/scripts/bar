@@ -1,0 +1,42 @@
+#!/bin/sh
+# bar — quickshell helper. Plain `qs` can't find this config (it lives in
+# ~/.local/share/buttersway/quickshell, not the default path), so every invocation
+# needs -p; this saves typing it.
+#   bar start     launch the bar unless it's running (autostart.conf)
+#   bar restart   kill + relaunch the bar (default)
+#   bar log       tail the instance log
+#   bar <args>    any other qs subcommand, e.g. `bar ipc show`
+SHARE="$(dirname "$(dirname "$(readlink -f "$0")")")"
+P="$SHARE/quickshell"
+
+# The daemon inherits this shell's cwd and passes it to everything it
+# spawns; launched from a directory that later gets deleted, every child
+# `sh` warns "getcwd() failed". Home outlives any terminal's cwd.
+cd "$HOME" || cd /
+
+# quickshell doesn't follow the GTK icon theme on its own (theme icons
+# come out missing), so hand it the one gsettings has set;
+# the launcher grid and the tray then match GTK apps. A theme change
+# takes effect on the next restart (command menu: Restart bar).
+icon_theme=$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null | tr -d "'")
+[ -n "$icon_theme" ] && export QS_ICON_THEME="$icon_theme"
+# The settings the bar keeps (bar height, gaps, effects, weather...) live
+# in the state folder, which the bar's writes expect to exist.
+mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/buttersway"
+
+case "${1:-restart}" in
+    start)   exec qs -p "$P" -d -n ;;
+    restart)
+        # kill every instance of this config and wait until the last one is
+        # gone: one can take a second to exit, `qs kill` reaches one at a
+        # time and can hang on a busy one, and `-n` only sees instances
+        # still registered
+        for _ in $(seq 1 25); do
+            pgrep -u "$(id -u)" -f "^qs -p $P -d -n\$" >/dev/null 2>&1 || break
+            timeout 5 qs -p "$P" kill >/dev/null 2>&1
+            sleep 0.2
+        done
+        exec qs -p "$P" -d -n ;;
+    log)     exec qs -p "$P" log ;;
+    *)       exec qs -p "$P" "$@" ;;
+esac

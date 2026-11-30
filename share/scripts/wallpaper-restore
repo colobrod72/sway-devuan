@@ -1,0 +1,19 @@
+#!/bin/sh
+# wallpaper-restore — the wallpaper at login: start awww's daemon, wait
+# until it answers, then show the last pick (wallpaper-theme records it),
+# or the default one before any pick, or (that missing too) the first
+# image in the folder: a wallpaper beats black. defaults.conf runs it
+# once per session.
+dir="${XDG_CONFIG_HOME:-$HOME/.config}/sway/wallpaper"
+cur=$(cat "${XDG_CACHE_HOME:-$HOME/.cache}/buttersway/current_wallpaper" 2>/dev/null)
+[ -f "$cur" ] || cur="$dir/buttersway-twilight.png"
+[ -f "$cur" ] || cur=$(find -H "$dir" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) 2>/dev/null | sort | head -n 1)
+
+pgrep -x -u "$(id -u)" awww-daemon >/dev/null 2>&1 || awww-daemon >/dev/null 2>&1 &
+i=0
+until awww query >/dev/null 2>&1; do
+    i=$((i + 1))
+    [ "$i" -ge 50 ] && exit 1
+    sleep 0.1
+done
+[ -f "$cur" ] && exec awww img "$cur" --resize crop --transition-type none

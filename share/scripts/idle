@@ -1,0 +1,20 @@
+#!/bin/sh
+# idle — swayidle with the setup's policy (started from autostart.conf;
+# the command menu's "Lock on idle" tile restarts it):
+#   15 min idle   screen off (sway's output power), on again at the first input
+#   lock-idle = 1 lock the screen 30 s before that, and before the
+#                 machine sleeps
+# "Keep awake" (command menu) holds a logind idle inhibitor, which
+# pauses all of this.
+SHARE="$(dirname "$(dirname "$(readlink -f "$0")")")"
+
+pkill -x swayidle 2>/dev/null
+# sway's own power command, not wlopm: under the lock screen sway hides
+# the outputs from other clients, and a wlopm resume would leave them dark
+off="$SHARE/scripts/sway-ipc 'output * power off'"
+on="$SHARE/scripts/sway-ipc 'output * power on'"
+set -- -w timeout 900 "$off" resume "$on"
+if [ "$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/buttersway/lock-idle" 2>/dev/null)" = 1 ]; then
+    set -- "$@" timeout 870 "$SHARE/scripts/lock" before-sleep "$SHARE/scripts/lock"
+fi
+exec swayidle "$@"
