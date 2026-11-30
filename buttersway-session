@@ -1,0 +1,13 @@
+#!/bin/sh
+# buttersway-session — login wrapper (the Exec= of buttersway.desktop).
+# sway spawns terminals itself (keys, the scratchpad, the bar's launcher),
+# so the session's environment is exported here, before sway starts:
+# ~/.config/sway/env, KEY=VALUE lines in shell syntax.
+env_file="${XDG_CONFIG_HOME:-$HOME/.config}/sway/env"
+if [ -r "$env_file" ]; then
+    set -a
+    # shellcheck source=/dev/null
+    . "$env_file"
+    set +a
+fi
+exec sway
