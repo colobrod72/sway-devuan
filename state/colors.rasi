@@ -1,0 +1,16 @@
+/* Generated from wallpaper: buttersway-twilight.png */
+
+* {
+    bg:          #201319;
+    fg:          #d2cabc;
+    accent:      #e8b65c;
+    accent-2:    #c27097;
+    border:      #e8b65c;
+    urgent:      #d47e7d;
+    selected-fg: #d2cabc;
+    entry-fg:    #c27097;
+    prompt-fg:   #e8b65c;
+    header:      #c27097;
+
+    background-color: @bg;
+}
