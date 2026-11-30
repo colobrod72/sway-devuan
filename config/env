@@ -1,0 +1,17 @@
+# ~/.config/sway/env — session environment. Sourced by buttersway-session
+# (the login screen's "Sway" entry) before sway starts, so everything
+# sway spawns — terminals, launchers, the scratchpad — inherits it. Plain
+# KEY=VALUE lines; shell syntax, so $HOME works.
+
+# Where the setup keeps its generated files (wallpaper palette, themed
+# dunst config, kitty colors); kitty.conf includes its theme from here.
+BUTTERSWAY_STATE_DIR=${XDG_STATE_HOME:-$HOME/.local/state}/buttersway
+
+# kitty reads the session's own config from the setup's share folder and
+# leaves ~/.config/kitty alone.
+KITTY_CONFIG_DIRECTORY=${XDG_DATA_HOME:-$HOME/.local/share}/buttersway/kitty
+
+# Software cursor. Virtual machines (virtio-gpu draws the hardware cursor
+# upside down or not at all) and the proprietary NVIDIA driver need it.
+# The installer uncomments this when it finds itself inside a VM.
+#WLR_NO_HARDWARE_CURSORS=1

@@ -1,0 +1,12 @@
+# ~/.config/sway/config — what sway reads. Five parts, in order:
+#   the setup's defaults   ~/.local/share/buttersway/defaults.conf   (replaced on update)
+#   what starts with you   ~/.config/sway/autostart.conf             (yours after install)
+#   your keys              ~/.config/sway/keybinds.conf              (yours after install)
+#   your window rules      ~/.config/sway/rules.conf                 (yours after install)
+#   your overrides         ~/.config/sway/local.conf                 (yours, read last: wins)
+# Super+Shift+r reloads. Check for mistakes: sway -C
+include ~/.local/share/buttersway/defaults.conf
+include ~/.config/sway/autostart.conf
+include ~/.config/sway/keybinds.conf
+include ~/.config/sway/rules.conf
+include ~/.config/sway/local.conf
