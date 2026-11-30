@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Sway
+Comment=sway with a quickshell bar and settings panel
+Exec=buttersway-session
+Type=Application
+DesktopNames=sway
